@@ -11,7 +11,7 @@ GROUP BY 1
 ORDER BY sensors DESC;
 
 
--- 2. Daily yield with a 7-day rolling average (CTE + window function)
+-- 2. Daily yield with a 7-day rolling yield weighted by units (CTE + window)
 WITH daily AS (
     SELECT test_date,
            COUNT(*) AS units,
@@ -23,12 +23,10 @@ SELECT test_date,
        units,
        fails,
        ROUND(100.0 * (units - fails) / units, 2) AS yield_pct,
-       ROUND(AVG(100.0 * (units - fails) / units) OVER (
-           ORDER BY test_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW
-       ), 2) AS yield_7day_avg
+       ROUND(100.0 * SUM(units - fails) OVER w / SUM(units) OVER w, 2) AS yield_7day_rolling
 FROM daily
+WINDOW w AS (ORDER BY test_date RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW)
 ORDER BY test_date;
-
 
 -- 3. Monthly fail rate and change from previous month (LAG)
 WITH monthly AS (
