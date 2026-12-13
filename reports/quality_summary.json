@@ -1,0 +1,11 @@
+{
+  "units": 1567,
+  "sensors": 590,
+  "duplicate_units": 0,
+  "missing_timestamps": 0,
+  "missing_cells_pct": 4.54,
+  "constant_sensors": 116,
+  "high_missing_sensors": 28,
+  "sensors_kept": 446,
+  "fail_rate_pct": 6.64
+}
