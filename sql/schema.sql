@@ -1,7 +1,7 @@
 -- Full refresh: drop and recreate so every run gives the same result
-DROP TABLE IF EXISTS fact_sensor_reading;
-DROP TABLE IF EXISTS dim_unit;
-DROP TABLE IF EXISTS dim_sensor;
+DROP TABLE IF EXISTS fact_sensor_reading CASCADE;
+DROP TABLE IF EXISTS dim_unit CASCADE;
+DROP TABLE IF EXISTS dim_sensor CASCADE;
 
 CREATE TABLE dim_unit (
     unit_id    VARCHAR(10) PRIMARY KEY,

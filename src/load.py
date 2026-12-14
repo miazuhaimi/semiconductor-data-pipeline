@@ -1,4 +1,4 @@
-"""Load step: create the schema and bulk-load processed tables into PostgreSQL."""
+"""Load step: create the schema, bulk-load tables and build reporting views."""
 import os
 from pathlib import Path
 
@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent.parent
 PROCESSED_DIR = ROOT / "data" / "processed"
 SCHEMA_FILE = ROOT / "sql" / "schema.sql"
+VIEWS_FILE = ROOT / "sql" / "views.sql"
 
 # Dimensions load before the fact table because of the foreign keys
 TABLES = {
@@ -30,7 +31,7 @@ def get_connection():
 
 
 def load() -> dict[str, int]:
-    """Recreate tables and bulk-load with COPY in a single transaction."""
+    """Recreate tables, bulk-load with COPY and rebuild views in one transaction."""
     conn = get_connection()
     try:
         with conn, conn.cursor() as cur:
@@ -42,6 +43,7 @@ def load() -> dict[str, int]:
                         "WITH (FORMAT csv, HEADER true)",
                         f,
                     )
+            cur.execute(VIEWS_FILE.read_text())
 
             counts = {}
             for table in TABLES:
